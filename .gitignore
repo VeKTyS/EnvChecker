@@ -1,0 +1,59 @@
+
+# ==========================================
+# C++ - Compiled files
+# ==========================================
+
+*.o
+*.obj
+*.d
+*.gch
+*.pch
+*.mod
+*.smod
+
+# Libraries
+*.a
+*.lib
+*.so
+*.dll
+*.dylib
+
+# Executables
+*.exe
+*.out
+*.app
+
+
+# ==========================================
+# CMake - Build files
+# ==========================================
+
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+Testing/
+_deps/
+Makefile
+cmake_install.cmake
+compile_commands.json
+CTestTestfile.cmake
+
+
+# ==========================================
+# CLion - IDE files
+# ==========================================
+
+.idea/**/workspace.xml
+.idea/**/tasks.xml
+.idea/*.iml
+.idea/**/shelf/
+.idea/**/dataSources/
+.idea/**/dictionaries/
+.idea/caches/
+.idea/httpRequests/
+.idea/workspace.xml
+.idea/tasks.xml
+.idea/shelf/
+.idea/dictionaries/
+out/
+*.iws
