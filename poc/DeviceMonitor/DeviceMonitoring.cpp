@@ -1,61 +1,81 @@
 #include "DeviceMonitoring.h"
 
-#include <iostream>
+#include <filesystem>
 
 
-DeviceMonitoring::DeviceMonitoring() = default;
+DeviceMonitoring::~DeviceMonitoring() {
+    StopMonitoring();
+}
 
-void DeviceMonitoring::StartMonitoring() {
-    CM_NOTIFY_FILTER filter{};
 
+bool DeviceMonitoring::StartMonitoring() {
+    if (notification_) return true; // déjà abonné
+
+    CM_NOTIFY_FILTER filter = {};
     filter.cbSize = sizeof(filter);
     filter.FilterType = CM_NOTIFY_FILTER_TYPE_DEVICEINTERFACE;
     filter.u.DeviceInterface.ClassGuid = GUID_DEVINTERFACE_USB_DEVICE;
 
-    CONFIGRET result = CM_Register_Notification(
-            &filter,
-            this,
-            OnDeviceChanged,
-            &notificationHandle
-        );
-
-    //If result succed print succes
-    if (result == CR_SUCCESS) {
-        std::cout << "Successfully registered!" << std::endl;
-    } else {
-        std::cout << "Failed to register! error: " << result << std::endl;
-    }
+    return CM_Register_Notification(&filter, this, OnNotification, &notification_) == CR_SUCCESS;
 }
 
 void DeviceMonitoring::StopMonitoring() {
-    if (notificationHandle != nullptr) {
-        CM_Unregister_Notification(notificationHandle);
-        notificationHandle = nullptr;
-    }
+    if (!notification_) return;
+    CM_Unregister_Notification(notification_);
+    notification_ = nullptr;
 }
 
-DWORD DeviceMonitoring::OnDeviceChanged(HCMNOTIFICATION notification, PVOID context, CM_NOTIFY_ACTION action,
-                                       PCM_NOTIFY_EVENT_DATA eventData, DWORD eventDataSize) {
-    switch (action) {
-        case CM_NOTIFY_ACTION_DEVICEINTERFACEARRIVAL:
-            std::cout << "Type : Connexion" << std::endl;
-            break;
+DWORD CALLBACK DeviceMonitoring::OnNotification(HCMNOTIFICATION, PVOID context, CM_NOTIFY_ACTION action,
+                                                PCM_NOTIFY_EVENT_DATA data, DWORD) {
+    const bool connected = action == CM_NOTIFY_ACTION_DEVICEINTERFACEARRIVAL;
+    if (!connected && action != CM_NOTIFY_ACTION_DEVICEINTERFACEREMOVAL) return ERROR_SUCCESS;
 
-        case CM_NOTIFY_ACTION_DEVICEINTERFACEREMOVAL:
-            std::cout << "Type : Deconnexion" << std::endl;
-            break;
-
-        case CM_NOTIFY_ACTION_DEVICEINSTANCESTARTED:
-            std::cout << "Type : Peripherique demarre" << std::endl;
-            break;
-
-        case CM_NOTIFY_ACTION_DEVICEINSTANCEREMOVED:
-            std::cout << "Type : Peripherique retire" << std::endl;
-            break;
-
-        default:
-            std::cout << "Type : Autre evenement" << std::endl;
-            break;
-    }
+    LogEventToFile(ParsePath(data->u.DeviceInterface.SymbolicLink), connected);
     return ERROR_SUCCESS;
+}
+
+void DeviceMonitoring::LogEventToFile(const UsbDevice &device, bool connected) {
+    std::cout << "Working directory: "
+          << std::filesystem::current_path() << std::endl;
+
+    const std::time_t now = std::time(nullptr);
+    std::tm local = {};
+    localtime_s(&local, &now);
+
+    std::wofstream logFile("device_events.log", std::ios::app);
+    if (!logFile.is_open()) {
+        std::cerr << "Log file not opened" << std::endl;
+        return;
+    }
+    logFile << std::put_time(&local, L"%Y-%m-%d %H:%M:%S")
+            << L" | VID: " << device.vendorId
+            << L" | PID: " << device.productId
+            << L" | UID: " << device.uniqueId
+            << L" | Type: " << (connected ? L"Connected" : L"Disconnected")
+            << std::endl;
+    logFile.close();
+}
+
+UsbDevice DeviceMonitoring::ParsePath(const std::wstring &path) {
+    std::wstring upper = path;
+    for (auto &c: upper) c = towupper(c);
+
+    auto valueAfter = [&upper](const std::wstring &tag) -> std::wstring {
+        const size_t pos = upper.find(tag);
+        return pos == std::wstring::npos ? L"" : upper.substr(pos + tag.size(), 4);
+    };
+
+    UsbDevice device;
+    device.path = path;
+    device.vendorId = valueAfter(L"VID_");
+    device.productId = valueAfter(L"PID_");
+
+    const size_t first = upper.find(L'#');
+    const size_t second = first == std::wstring::npos ? first : upper.find(L'#', first + 1);
+    const size_t third = second == std::wstring::npos ? second : upper.find(L'#', second + 1);
+    if (third != std::wstring::npos) {
+        device.uniqueId = upper.substr(second + 1, third - second - 1);
+    }
+
+    return device;
 }
