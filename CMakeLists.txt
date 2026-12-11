@@ -6,6 +6,8 @@ set(CMAKE_CXX_STANDARD 20)
 add_executable(EnvChecker main.cpp
         poc/DeviceMonitor/DeviceMonitoring.cpp
         poc/DeviceMonitor/DeviceMonitoring.h
+        poc/WindowsReactions/SessionLocker.cpp
+        poc/WindowsReactions/SessionLocker.h
 )
 
 target_compile_definitions(EnvChecker PRIVATE
