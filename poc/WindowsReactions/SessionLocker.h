@@ -9,7 +9,7 @@
 
 class SessionLocker {
 public:
-    static int LockSession();
+    static int LockSession_CLI();
 
 };
 

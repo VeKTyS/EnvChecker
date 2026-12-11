@@ -1,8 +1,9 @@
 #include "./SessionLocker.h"
 #include <iostream>
 #include <windows.h>
+#include <Cfgmgr32.h>
 
-int SessionLocker::LockSession()
+int SessionLocker::LockSession_CLI()
 {
     std::string confirmation;
 
