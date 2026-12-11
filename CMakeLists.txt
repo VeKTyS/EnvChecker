@@ -8,6 +8,9 @@ add_executable(EnvChecker main.cpp
         poc/DeviceMonitor/DeviceMonitoring.h
         poc/WindowsReactions/SessionLocker.cpp
         poc/WindowsReactions/SessionLocker.h
+        poc/audit/EnvAudit.cpp
+        poc/audit/EnvAudit.h
+        poc/audit/tests/EnvAuditTests.cpp
 )
 
 target_compile_definitions(EnvChecker PRIVATE
@@ -17,4 +20,5 @@ target_compile_definitions(EnvChecker PRIVATE
 
 target_link_libraries(EnvChecker PRIVATE
         Cfgmgr32
-        SetupAPI)
+        SetupAPI
+        wbemuuid)

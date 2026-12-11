@@ -1,5 +1,6 @@
 #include "./SessionLocker.h"
 #include <iostream>
+#include <string>
 #include <windows.h>
 
 int SessionLocker::LockSession()
@@ -10,7 +11,7 @@ int SessionLocker::LockSession()
                  "votre session Windows.\n";
 
     std::cout << "Voulez-vous continuer ? (oui/non) : ";
-    std::getline(std::cin, confirmation);
+    std::cin >> confirmation;
 
     if (confirmation != "oui")
     {

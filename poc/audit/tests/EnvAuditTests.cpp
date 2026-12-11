@@ -1,7 +1,7 @@
 // Tests for the OK/KO rules and the report text. They use fake values, not the real PC.
 // The program returns the number of failed tests, so 0 means all tests passed.
 
-#include "../src/EnvAudit.hpp"
+#include "../EnvAudit.h"
 
 #include <iostream>
 #include <string>
@@ -28,7 +28,7 @@ std::string line(const CheckResult& result) { return formatLine(result); }
 
 } // namespace
 
-int main() {
+int test() {
     // Defender
     expectEqual(line(evaluateDefender(true)), "Defender (temps réel)  : OK", "defender actif");
     expectEqual(line(evaluateDefender(false)), "Defender (temps réel)  : KO (désactivé)", "defender inactif");

@@ -35,14 +35,13 @@ DWORD CALLBACK DeviceMonitoring::OnNotification(HCMNOTIFICATION, PVOID context, 
 }
 
 void DeviceMonitoring::LogEventToFile(const UsbDevice &device, bool connected) {
-    std::cout << "Working directory: "
-          << std::filesystem::current_path() << std::endl;
+    std::cout << "Event connected: " << (connected ? "Connected" : "Disconnected") <<std::endl;
 
     const std::time_t now = std::time(nullptr);
     std::tm local = {};
     localtime_s(&local, &now);
 
-    std::wofstream logFile("device_events.log", std::ios::app);
+    std::wofstream logFile("reports/device_events.log", std::ios::app);
     if (!logFile.is_open()) {
         std::cerr << "Log file not opened" << std::endl;
         return;

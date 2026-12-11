@@ -1,4 +1,4 @@
-#include "EnvAudit.hpp"
+#include "EnvAudit.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -389,10 +389,3 @@ int runAuditCommand() {
 
 } // namespace envchecker::audit
 
-// Entry point when EnvAudit.cpp is built on its own.
-// The tests, or any other program using the audit, build with -DENV_AUDIT_NO_MAIN to remove it.
-#ifndef ENV_AUDIT_NO_MAIN
-int main() {
-    return envchecker::audit::runAuditCommand();
-}
-#endif
